@@ -1,4 +1,4 @@
-import type { Role } from "../types/Role";
+import type { Role } from "../../../../shared/types/Role";
 import { roles } from "../data/roles";
 
 // Temporary in-memory orgnaization data.

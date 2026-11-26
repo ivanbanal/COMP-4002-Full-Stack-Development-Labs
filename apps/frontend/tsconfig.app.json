@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["apps/frontend/src", "shared/types", "apps/frontend/src/apis"]
 }

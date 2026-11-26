@@ -1,4 +1,4 @@
-import type { Role } from "../types/Role";
+import type { Role } from "../../../../shared/types/Role";
 
 export const roles: Role[] = [
     {

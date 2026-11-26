@@ -6,8 +6,8 @@ import { Layout } from "./components/Layout/Layout";
 import { Organization } from "./pages/Organization/Organization";
 import { employeeService } from "./services/employeeService";
 import { organizationService } from "./services/organizationService";
-import type { Department, Employee } from "./types/Employee";
-import type { Role } from "./types/Role";
+import type { Department, Employee } from "../../../shared/types/Employee";
+import type { Role } from "../../../shared/types/Role";
 import "./App.css";
 
 function App() {

@@ -1,6 +1,6 @@
 import "./AddEmployeeForm.css";
 import { useState } from "react";
-import type { Department, Employee } from "../../types/Employee";
+import type { Department, Employee } from "../../../../../shared/types/Employee";
 import { useFormInput } from "../../hooks/useFormInput";
 
 interface AddEmployeeFormProps {

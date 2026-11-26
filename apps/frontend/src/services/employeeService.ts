@@ -1,4 +1,4 @@
-import type { Department, Employee } from "../types/Employee";
+import type { Department, Employee } from "../../../../shared/types/Employee";
 import { employeeRepo } from "../apis/employeeRepo";
 
 export interface CreateEmployeeResult {

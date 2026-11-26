@@ -1,4 +1,4 @@
-import type { Role } from "../types/Role";
+import type { Role } from "../../../../shared/types/Role";
 import { organizationRepo } from "../apis/organizationRepo";
 
 export interface CreatePersonInput {

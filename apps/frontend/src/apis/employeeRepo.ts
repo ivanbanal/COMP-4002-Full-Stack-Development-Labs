@@ -1,4 +1,4 @@
-import type { Department, Employee } from "../types/Employee";
+import type { Department, Employee } from "../../../../shared/types/Employee";
 import { departments } from "../data/departments";
 
 // The temporary in-memory data storage. 
