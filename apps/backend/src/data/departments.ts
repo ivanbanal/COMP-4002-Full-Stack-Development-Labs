@@ -1,4 +1,4 @@
-import type { Department } from "../../../../shared/types/Employee";
+import type { Department } from "../../../../shared/types/Employee.js";
 
 /**
  * NAME AND DEPARTMENT DATA 
