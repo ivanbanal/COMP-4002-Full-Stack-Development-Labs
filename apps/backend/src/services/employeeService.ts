@@ -13,4 +13,4 @@ export const employeeService = {
 
         return employeeRepo.createEmployee(departmentName, employee)
     }
-}
+};
