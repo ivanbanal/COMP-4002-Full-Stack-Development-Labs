@@ -1,5 +1,5 @@
-import type { Department, Employee } from "../../../../shared/types/Employee";
-import { departments } from "../data/departments";
+import type { Department, Employee } from "../../../../shared/types/Employee.js";
+import { departments } from "../data/departments.js";
 
 // The temporary in-memory data storage. 
 let departmentData: Department[] = departments.map((department) => ({
