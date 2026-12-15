@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getRoles, createPerson } from "../controllers/organizationController.js";
+import { validateRole } from "../middleware/validateRole.js";
 
 const router = Router();
 
@@ -7,7 +8,7 @@ const router = Router();
 router.get("/", getRoles);
 
 // POST a new organization record.
-router.post("/", createPerson);
+router.post("/", validateRole, createPerson);
 
 export default router;
 
