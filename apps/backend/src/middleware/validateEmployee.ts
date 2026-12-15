@@ -1,4 +1,4 @@
-import { response, type NextFunction, type Request, type Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 export const validateEmployee = (
     req: Request, 
