@@ -1,5 +1,5 @@
-import type { Department, Employee } from "../../../../shared/types/Employee";
-import { employeeRepo } from "../apis/employeeRepo";
+import type { Department, Employee } from "@shared/Employee";
+import { employeeApi } from "../apis/employeeApi";
 
 export interface CreateEmployeeResult {
     success: boolean;
@@ -8,9 +8,9 @@ export interface CreateEmployeeResult {
 }
 
 export const employeeService = {
-    // Will retrieve department data through the repository.
+    // Retrieves department data through the API.
     async getDepartments(): Promise<Department[]> {
-        return employeeRepo.getDepartments();
+        return employeeApi.getDepartments();
     },
 
     async createEmployee(departmentName: string, employee: Employee): Promise<CreateEmployeeResult> {
@@ -21,30 +21,25 @@ export const employeeService = {
             };
         }
 
-        const departments = await employeeRepo.getDepartments();
+        try {
+            const createdEmployee = await employeeApi.createEmployee(
+                departmentName,
+                {
+                    ...employee,
+                    firstName: employee.firstName.trim(),
+                    lastName: employee.lastName?.trim() || undefined
+                }
+            );
 
-        // Using some method here to check whether a department with a specific name exists in the departments array.
-        const departmentExists = departments.some((department) => department.name === departmentName);
-
-        if (!departmentExists) {
+            return {
+                success: true,
+                employee: createdEmployee
+            };
+        } catch (error) {
             return {
                 success: false,
-                message: "Please select a valid department."
+                message: error instanceof Error ? error.message : "Failed to create employee."
             };
         }
-
-        const createdEmployee = await employeeRepo.createEmployee(
-            departmentName,
-            {
-                ...employee,
-                firstName: employee.firstName.trim(),
-                lastName: employee.lastName?.trim() || undefined
-            }
-        );
-
-        return {
-            success: true,
-            employee: createdEmployee
-        };
     }
 };
