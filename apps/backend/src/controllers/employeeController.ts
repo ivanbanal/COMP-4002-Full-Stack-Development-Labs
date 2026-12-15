@@ -1,12 +1,11 @@
 import type { Request, Response } from "express";
 import { employeeService } from "../services/employeeService.js";
-import { departments } from "../data/departments.js";
 
 export const getDepartments = async (_req: Request, res: Response) => {
     try {
         const departments = await employeeService.getDepartments();
         return res.json(departments);
-    } catch (error) {
+    } catch {
         return res.status(500).json({
             message: "Failed to retrieve departments."
         });
