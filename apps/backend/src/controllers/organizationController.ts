@@ -5,7 +5,7 @@ export const getRoles = async (_req: Request, res: Response) => {
     try {
         const roles = await organizationService.getRoles();
         return res.json(roles);
-    } catch (error) {
+    } catch {
         return res.status(500).json({
             message: "Failed to retrieve organization records."
         });
