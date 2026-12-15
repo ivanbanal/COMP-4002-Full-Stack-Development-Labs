@@ -1,5 +1,5 @@
-import type { Role } from "../../../../shared/types/Role";
-import { organizationRepo } from "../apis/organizationRepo";
+import type { Role } from "@shared/Role";
+import { organizationApi } from "../apis/organizationApi";
 
 export interface CreatePersonInput {
     firstName: string;
@@ -14,8 +14,9 @@ export interface CreatePersonResult {
 }
 
 export const organizationService = {
+    // Retrieves organization records through the API.
     async getRoles(): Promise<Role[]> {
-        return organizationRepo.getRoles();
+        return organizationApi.getRoles();
     },
 
     async createPerson(input: CreatePersonInput): Promise<CreatePersonResult> {
@@ -38,29 +39,25 @@ export const organizationService = {
             };
         }
 
-        const existingRoles = await organizationRepo.getRoles();
-
-        // A role can only be assigned to one person.
-        const roleOccupied = existingRoles.some((person) => 
-            person.role.trim().toLowerCase() === role.toLowerCase());
-
-        if (roleOccupied) {
-            return {
-                success: false,
-                message: "This role is already occupied."
-            };
-        }
-
         const person: Role = {
             name: [firstName, lastName].filter(Boolean).join(" "),
             role
         };
 
-        const createdPerson = await organizationRepo.createPerson(person);
+        try {
+            const createdPerson = await organizationApi.createPerson(person);
 
-        return {
-            success: true,
-            person: createdPerson
-        };
+            return {
+                success: true,
+                person: createdPerson
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error
+                    ? error.message
+                    : "Failed to create organization record."
+            };
+        }
     }
 };
