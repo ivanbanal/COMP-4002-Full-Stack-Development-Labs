@@ -1,6 +1,6 @@
 import { useAddRoleForm } from "../../hooks/useAddRoleForm";
 import type { CreatePersonInput, CreatePersonResult } from "../../services/organizationService";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { Show, SignInButton } from "@clerk/react";
 
 interface AddRoleFormProps {
     onAddRole: (input: CreatePersonInput) => Promise<CreatePersonResult>;
@@ -18,7 +18,7 @@ export function AddRoleForm({ onAddRole }: AddRoleFormProps) {
 
     return (
         <section>
-            <SignedIn>
+            <Show when="signed-in">
 
                 <h2>Add Person</h2>
 
@@ -71,15 +71,15 @@ export function AddRoleForm({ onAddRole }: AddRoleFormProps) {
 
                     <button type="submit">Add Person</button>
                 </form>
-            </SignedIn>
+            </Show>
 
-            <SignedOut>
+            <Show when="signed-out">
                 <h2>Add Person</h2>
                 <p>Please log in to add a person.</p>
-                <SignInButton mode="modal">
+                <SignInButton>
                     <button type="button">Log In</button>
                 </SignInButton>
-            </SignedOut>
+            </Show>
         </section>
     );
 }

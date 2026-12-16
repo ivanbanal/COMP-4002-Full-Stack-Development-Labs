@@ -1,10 +1,9 @@
 import { NavLink } from "react-router-dom";
 import {
-    SignedIn,
-    SignedOut,
+    Show,
     SignInButton,
     UserButton
-} from "@clerk/clerk-react";
+} from "@clerk/react";
 import "./Navbar.css";
 
 export function Navbar() {
@@ -13,15 +12,15 @@ export function Navbar() {
             <NavLink to="/employees">Employees</NavLink>
             <NavLink to="/organization">Organization</NavLink>
 
-            <SignedOut>
-                <SignInButton mode="modal">
+            <Show when="signed-out">
+                <SignInButton>
                     <button type="button">Log In</button>
                 </SignInButton>
-            </SignedOut>
+            </Show>
 
-            <SignedIn>
+            <Show when="signed-in">
                 <UserButton />
-            </SignedIn>
+            </Show>
         </nav>
     );
 }

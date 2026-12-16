@@ -9,7 +9,7 @@ import { organizationService } from "./services/organizationService";
 import type { Department, Employee } from "../../../shared/types/Employee";
 import type { Role } from "../../../shared/types/Role";
 import "./App.css";
-import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/react";
 
 function App() {
     const { getToken } = useAuth();

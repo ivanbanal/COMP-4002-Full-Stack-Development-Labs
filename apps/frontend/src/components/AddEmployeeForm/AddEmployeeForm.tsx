@@ -2,7 +2,7 @@ import "./AddEmployeeForm.css";
 import { useState } from "react";
 import type { Department, Employee } from "../../../../../shared/types/Employee";
 import { useFormInput } from "../../hooks/useFormInput";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { Show, SignInButton } from "@clerk/react";
 
 interface AddEmployeeFormProps {
     departments: Department[],
@@ -70,7 +70,7 @@ export function AddEmployeeForm({ departments, onAddEmployee }: AddEmployeeFormP
  
     return (
         <section>
-            <SignedIn>
+            <Show when="signed-in">
                 <h2>Add Employee</h2>
 
                 <form onSubmit={handleSubmit}>
@@ -146,15 +146,15 @@ export function AddEmployeeForm({ departments, onAddEmployee }: AddEmployeeFormP
 
                     <button type="submit">Add Employee</button>
                 </form> 
-            </SignedIn>
+            </Show>
 
-            <SignedOut>
+            <Show when="signed-out">
                 <h2>Add Employee</h2>
                 <p>Please log in to add an employee.</p>
-                <SignInButton mode="modal">
+                <SignInButton>
                     <button type="button">Log In</button>
                 </SignInButton>
-            </SignedOut>
+            </Show>
         </section>
     );
 }
