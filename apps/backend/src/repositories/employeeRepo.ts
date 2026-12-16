@@ -1,36 +1,47 @@
 import type { Department, Employee } from "../../../../shared/types/Employee.js";
-import { departments } from "../data/departments.js";
-
-// The temporary in-memory data storage. 
-const departmentData: Department[] = departments.map((department) => ({
-    ...department,
-    employees: department.employees.map((employee) => ({
-        ...employee,
-    })),
-}));
+import { prisma } from "../config/prisma.js";
 
 export const employeeRepo = {
-    // Will return a copy of all departments and their employees.
+    // Get all departments and their employees.
     async getDepartments(): Promise<Department[]> {
-        return departmentData.map((department) => ({
-            ...department,
+        const departments = await prisma.department.findMany({
+            include: {
+                employees: true
+            }
+        });
+
+        return departments.map((department) => ({
+            name: department.name,
             employees: department.employees.map((employee) => ({
-                ...employee,
-            })),
+                firstName: employee.firstName,
+                ...(employee.lastName && { lastName: employee.lastName })
+            }))
         }));
     },
 
-    // Will create an employee in the specified department.
+    // Creates an employee in the specified department.
     async createEmployee(departmentName: string, employee: Employee): Promise<Employee> {
-        const department = departmentData.find((department) => department.name === departmentName);
+        const department = await prisma.department.findUnique({
+            where: {
+                name: departmentName
+            }
+        });
         
         if (!department) {
             throw new Error("Department does not exist.");
         }
 
-        // Creating a copy of the employee object here using spread operator. 
-        department.employees.push({ ...employee });
+        const newEmployee = await prisma.employee.create({
+            data: {
+                firstName: employee.firstName,
+                lastName: employee.lastName,
+                departmentId: department.id
+            }
+        });
 
-        return { ...employee };
+        return {
+            firstName: newEmployee.firstName,
+            ...(newEmployee.lastName && { lastName: newEmployee.lastName })
+        };
     }
 };
