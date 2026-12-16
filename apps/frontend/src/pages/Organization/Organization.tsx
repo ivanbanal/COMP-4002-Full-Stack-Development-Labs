@@ -1,4 +1,4 @@
-import type { Role } from "../../types/Role";
+import type { Role } from "../../../../../shared/types/Role";
 import { AddRoleForm } from "../../components/AddRoleForm/AddRoleForm";
 import type { CreatePersonInput, CreatePersonResult } from "../../services/organizationService";
 import "./Organization.css";
