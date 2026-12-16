@@ -67,7 +67,12 @@ function App() {
 
     // Ask the service to create a person.
     async function addRole(input: {firstName: string; lastName: string; role: string;}) {
-        const result = await organizationService.createPerson(input);
+        const token = await getToken();
+
+        const result = await organizationService.createPerson(
+            input,
+            token ?? ""
+        );
 
         if (result.success) {
             try {
