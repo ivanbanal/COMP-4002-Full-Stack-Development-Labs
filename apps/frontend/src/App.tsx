@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { EmployeeDirectory } from "./pages/EmployeeDirectory/EmployeeDirectory";
 import { AddEmployeeForm } from "./components/AddEmployeeForm/AddEmployeeForm";
@@ -6,85 +5,99 @@ import { Layout } from "./components/Layout/Layout";
 import { Organization } from "./pages/Organization/Organization";
 import { employeeService } from "./services/employeeService";
 import { organizationService } from "./services/organizationService";
-import type { Department, Employee } from "../../../shared/types/Employee";
-import type { Role } from "../../../shared/types/Role";
+import type { Employee } from "../../../shared/types/Employee";
 import "./App.css";
 import { useAuth } from "@clerk/react";
+import {
+    useQuery,
+    useMutation,
+    useQueryClient
+} from "@tanstack/react-query";
+import type { CreatePersonInput } from "./services/organizationService";
 
 function App() {
     const { getToken } = useAuth();
-    const [departmentList, setDepartmentList] = useState<Department[]>([]);
-    const [error, setError] = useState("");
-    const [organizationRoles, setOrganizationRoles] = useState<Role[]>([]);
-    const [organizationError, setOrganizationError] = useState("");
+    const queryClient = useQueryClient();
 
-    // Load departments for the Employee Directory. 
-    useEffect(() => {
-        async function loadDepartments() {
-            try {
-                const departments = await employeeService.getDepartments();
-                setDepartmentList(departments);
-            } catch {
-                setError("Unable to load departments.")
+    // Retrieve and cache department data.
+    const {
+        data: departmentList = [],
+        error: departmentError,
+        isPending: departmentsLoading
+    } = useQuery({
+        queryKey: ["departments"],
+        queryFn: () => employeeService.getDepartments()
+    });
+
+    // Retrieve and cache organization records.
+    const {
+        data: organizationRoles = [],
+        error: organizationQueryError,
+        isPending: organizationLoading
+    } = useQuery({
+        queryKey: ["organizationRoles"],
+        queryFn: () => organizationService.getRoles()
+    });
+
+    // Create an employee and refresh department data.
+    const addEmployeeMutation = useMutation({
+        mutationFn: async ({
+            departmentName,
+            employee
+        }: {
+            departmentName: string;
+            employee: Employee;
+        }) => {
+            const token = await getToken();
+
+            return employeeService.createEmployee(
+                departmentName,
+                employee,
+                token ?? ""
+            );
+        },
+        onSuccess: async (result) => {
+            if (result.success) {
+                await queryClient.invalidateQueries({
+                    queryKey: ["departments"]
+                });
             }
         }
+    });
 
-        loadDepartments();
-    }, []);
+    // Create an organization record and refresh cached data.
+    const addRoleMutation = useMutation({
+        mutationFn: async (input: CreatePersonInput) => {
+            const token = await getToken();
 
-    // Load organization records.
-    useEffect(() => {
-        async function loadRoles() {
-            try {
-                const roles = await organizationService.getRoles();
-                setOrganizationRoles(roles);
-            } catch {
-                setOrganizationError("Unable to load organization records.");
+            return organizationService.createPerson(
+                input,
+                token ?? ""
+            );
+        },
+        onSuccess: async (result) => {
+            if (result.success) {
+                await queryClient.invalidateQueries({
+                    queryKey: ["organizationRoles"]
+                });
             }
         }
+    });
 
-        loadRoles();
-    }, []);
-
-    // Ask the service to create an employee.
-    async function addEmployee(departmentName: string, employee: Employee) {
-        const token = await getToken();
-
-        const result = await employeeService.createEmployee(
-            departmentName, 
-            employee,
-            token ?? ""
-        );
-
-        // Refresh department data after successful creation.
-        if (result.success) {
-            const departments = await employeeService.getDepartments();
-            setDepartmentList(departments);
-        }
-
-        return result;
+    // Handle employee creation.
+    async function addEmployee(
+        departmentName: string,
+        employee: Employee
+    ) {
+        return addEmployeeMutation.mutateAsync({
+            departmentName,
+            employee
+        });
     }
 
-    // Ask the service to create a person.
-    async function addRole(input: {firstName: string; lastName: string; role: string;}) {
-        const token = await getToken();
-
-        const result = await organizationService.createPerson(
-            input,
-            token ?? ""
-        );
-
-        if (result.success) {
-            try {
-                const roles = await organizationService.getRoles();
-                setOrganizationRoles(roles);
-                setOrganizationError("");
-            } catch {
-               setOrganizationError("Person created, but unable to refresh orgnaization records."); 
-            }
-        }
-
-        return result;
+    // Handle organization record creation.
+    async function addRole(input: CreatePersonInput) {
+        return addRoleMutation.mutateAsync(input);
     }
 
     return (
@@ -94,7 +107,11 @@ function App() {
                     path="employees"
                     element={
                         <>
-                            {error && <p role="alert">{error}</p>}
+                            {departmentsLoading && <p>Loading departments...</p>}
+
+                            {departmentError && (
+                                <p role="alert">Unable to load departments.</p>
+                            )}
 
                             <EmployeeDirectory 
                                 departments={departmentList} 
@@ -111,11 +128,21 @@ function App() {
                 <Route
                     path="organization"
                     element={
-                        <Organization 
-                            roles={organizationRoles}
-                            onAddRole={addRole}
-                            error={organizationError}
-                        />
+                        <>
+                            {organizationLoading && (
+                                <p>Loading organization records...</p>
+                            )}
+
+                            <Organization
+                                roles={organizationRoles}
+                                onAddRole={addRole}
+                                error={
+                                    organizationQueryError
+                                        ? "Unable to load organization records."
+                                        : ""
+                                }
+                            />
+                        </>
                     }
                 />
             </Route>
