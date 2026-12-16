@@ -1,75 +1,35 @@
-# React + TypeScript + Vite
+# COMP-4002 - Lab 5.2
+## Server-State Management with TanStack Query
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This lab improves the frontend's data management by introducing TanStack Query to handle server-side data fetching, caching, and updates.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 1. What Change Did I want to Make?
 
-## React Compiler
+For this lab, I wanted to improve how the application retrieves and manages data from the backend. Before this change, the application used React's `useState` and `useEffect` hooks to fetch department and organization data manually. I wanted to simplify this process by introducing TanStack Query, which provides a more organized way to manage server data, caching, loading states, and data updates.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 2. What Tools Did I Use?
 
-## Expanding the ESLint configuration
+I used **TanStack Query** (`@tanstack/react-query`) to manage server-side data in the React frontend. I configured a `QueryClient` and wrapped the application with `QueryClientProvider` in `main.tsx`. In `App.tsx`, I used `useQuery` to retrieve department and organization data, `useMutation` to handle creating new records, and `useQueryClient` with `invalidQueries` to refresh cached data after successful changes. I also kept the existing API services and Clerk authentication. 
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 3. How Does This Change Affect the User Experience?
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+This change improves the user experince by making data retrieval and updates more organized and efficient. TanStack Query automatically caches previously retrieved data, which can reduce unncessary requests when the same data is needed again. Loading and error states also provide feedback while information is being retrieved. When a user adds an employee or organization record, the application invalidates the relevant query so that updated information can be retrieved and displayed without manually refreshing the page.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 4. How Does This Change Affect My Understanding of the Application?
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+This lab helped me understand the difference between server state and local component state. Server state represents information retrieved from the backend, such as departments and organization records, while local state is used for temporary interface interactions. I learned how TanStack Query manages server state through query keys, queries, mutations, and cache invalidation. This makes the application easier to maintain because data retrieval and updates are handled through a dedicated server-state management library instead of manually coordinating multiple React effects and variables.
 
-```
+---
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Technologies Used
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- React
+- TypeScript
+- TanStack Query
+- Express
+- Prisma
+- PostgreSQL
+- Clerk Authentication
+- Vite
