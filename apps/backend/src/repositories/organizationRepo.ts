@@ -1,25 +1,28 @@
 import type { Role } from "../../../../shared/types/Role.js";
-import { roles } from "../data/roles.js";
-
-// Temporary in-memory orgnaization data.
-const organizationData: Role[] = roles.map((person) => ({
-    ...person
-}));
+import { prisma } from "../config/prisma.js";
 
 export const organizationRepo = {
-    // Gets a copy of all organization records.
+    // Gets all organization records.
     async getRoles(): Promise<Role[]> {
-        return organizationData.map((person) => ({
-            ...person
-        }));
+        return prisma.role.findMany({
+            select: {
+                name: true,
+                role: true
+            }
+        });
     },
 
-    // Create a new organization record.
+    // Creates a new organization record.
     async createPerson(person: Role): Promise<Role> {
-        const newPerson = { ...person };
-
-        organizationData.push(newPerson);
-        
-        return { ...newPerson };
+        return prisma.role.create({
+            data: {
+                name: person.name,
+                role: person.role
+            },
+            select: {
+                name: true,
+                role: true
+            }
+        });
     }
 };
