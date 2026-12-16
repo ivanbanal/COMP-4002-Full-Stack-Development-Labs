@@ -19,7 +19,10 @@ export const organizationService = {
         return organizationApi.getRoles();
     },
 
-    async createPerson(input: CreatePersonInput): Promise<CreatePersonResult> {
+    async createPerson(
+        input: CreatePersonInput,
+        token: string
+    ): Promise<CreatePersonResult> {
         const firstName = input.firstName.trim();
         const lastName = input.lastName.trim();
         const role = input.role.trim();
@@ -45,7 +48,7 @@ export const organizationService = {
         };
 
         try {
-            const createdPerson = await organizationApi.createPerson(person);
+            const createdPerson = await organizationApi.createPerson(person, token);
 
             return {
                 success: true,

@@ -9,8 +9,10 @@ import { organizationService } from "./services/organizationService";
 import type { Department, Employee } from "../../../shared/types/Employee";
 import type { Role } from "../../../shared/types/Role";
 import "./App.css";
+import { useAuth } from "@clerk/react";
 
 function App() {
+    const { getToken } = useAuth();
     const [departmentList, setDepartmentList] = useState<Department[]>([]);
     const [error, setError] = useState("");
     const [organizationRoles, setOrganizationRoles] = useState<Role[]>([]);
@@ -46,7 +48,13 @@ function App() {
 
     // Ask the service to create an employee.
     async function addEmployee(departmentName: string, employee: Employee) {
-        const result = await employeeService.createEmployee(departmentName, employee);
+        const token = await getToken();
+
+        const result = await employeeService.createEmployee(
+            departmentName, 
+            employee,
+            token ?? ""
+        );
 
         // Refresh department data after successful creation.
         if (result.success) {
@@ -59,7 +67,12 @@ function App() {
 
     // Ask the service to create a person.
     async function addRole(input: {firstName: string; lastName: string; role: string;}) {
-        const result = await organizationService.createPerson(input);
+        const token = await getToken();
+
+        const result = await organizationService.createPerson(
+            input,
+            token ?? ""
+        );
 
         if (result.success) {
             try {

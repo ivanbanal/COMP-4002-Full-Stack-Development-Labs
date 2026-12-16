@@ -2,6 +2,7 @@ import "./AddEmployeeForm.css";
 import { useState } from "react";
 import type { Department, Employee } from "../../../../../shared/types/Employee";
 import { useFormInput } from "../../hooks/useFormInput";
+import { Show, SignInButton } from "@clerk/react";
 
 interface AddEmployeeFormProps {
     departments: Department[],
@@ -69,81 +70,91 @@ export function AddEmployeeForm({ departments, onAddEmployee }: AddEmployeeFormP
  
     return (
         <section>
-             <h2>Add Employee</h2>
+            <Show when="signed-in">
+                <h2>Add Employee</h2>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="firstName">First Name:</label>
-                    <input 
-                        id="firstName"
-                        type="text"
-                        value={firstName.value}
-                        /**
-                         * For reference:
-                         * onChange is a React event handler. Runs when the value in this input changes. 
-                         * (event) => is an arrow function. 
-                         * setFirstname is taking whatever the user currently typed and save it as firstnName.
-                         * event contains infomration about what happened.
-                         * target is the HTML element that caused the event, in this case the <input />
-                         * value is the current text inside the input HTML element. 
-                         * TLDR: setFirstName(event.target.value) gets the user's current input text and updates
-                         * the firstName state with that value. 
-                         */
-                        onChange={(event) =>{
-                            firstName.setValue(event.target.value);
-                            firstName.setMessage("");
-                        }}
-                    />
-                    {firstName.message && (
-                        <p role="alert">{firstName.message}</p>
-                    )}
-                </div>
+                <form onSubmit={handleSubmit}>
+                    <div>
+                        <label htmlFor="firstName">First Name:</label>
+                        <input 
+                            id="firstName"
+                            type="text"
+                            value={firstName.value}
+                            /**
+                             * For reference:
+                             * onChange is a React event handler. Runs when the value in this input changes. 
+                             * (event) => is an arrow function. 
+                             * setFirstname is taking whatever the user currently typed and save it as firstnName.
+                             * event contains infomration about what happened.
+                             * target is the HTML element that caused the event, in this case the <input />
+                             * value is the current text inside the input HTML element. 
+                             * TLDR: setFirstName(event.target.value) gets the user's current input text and updates
+                             * the firstName state with that value. 
+                             */
+                            onChange={(event) =>{
+                                firstName.setValue(event.target.value);
+                                firstName.setMessage("");
+                            }}
+                        />
+                        {firstName.message && (
+                            <p role="alert">{firstName.message}</p>
+                        )}
+                    </div>
 
-                <div>
-                    <label htmlFor="lastName">Last Name:</label>
-                    <input
-                        id="lastName"
-                        type="text"
-                        value={lastName.value}
-                        onChange={(event) => {
-                            lastName.setValue(event.target.value);
-                            lastName.setMessage("");
-                        }}
-                    />
-                    {lastName.message && (
-                        <p role="alert">{lastName.message}</p>
-                    )}
-                </div>
+                    <div>
+                        <label htmlFor="lastName">Last Name:</label>
+                        <input
+                            id="lastName"
+                            type="text"
+                            value={lastName.value}
+                            onChange={(event) => {
+                                lastName.setValue(event.target.value);
+                                lastName.setMessage("");
+                            }}
+                        />
+                        {lastName.message && (
+                            <p role="alert">{lastName.message}</p>
+                        )}
+                    </div>
 
-                <div>
-                    <label htmlFor="department">Department:</label>
-                    <select
-                        id="department"
-                        value={department.value}
-                        onChange={(event) => {
-                            department.setValue(event.target.value);
-                            department.setMessage("");
-                        }}
-                    >
-                        <option value="">Select a department</option>
+                    <div>
+                        <label htmlFor="department">Department:</label>
+                        <select
+                            id="department"
+                            value={department.value}
+                            onChange={(event) => {
+                                department.setValue(event.target.value);
+                                department.setMessage("");
+                            }}
+                        >
+                            <option value="">Select a department</option>
 
-                        {departments.map((item) => (
-                            <option key={item.name} value={item.name}>
-                                {item.name}
-                            </option>
-                        ))}
-                    </select>
+                            {departments.map((item) => (
+                                <option key={item.name} value={item.name}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
 
-                    {department.message && (
-                        <p role="alert">{department.message}</p>
-                    )}
-                </div>  
-                
-                {/* Conditional rendering: if an error exists, show <p>{error}</p> */}
-                {error && <p role="alert">{error}</p>}
+                        {department.message && (
+                            <p role="alert">{department.message}</p>
+                        )}
+                    </div>  
+                    
+                    {/* Conditional rendering: if an error exists, show <p>{error}</p> */}
+                    {error && <p role="alert">{error}</p>}
 
-                <button type="submit">Add Employee</button>
-            </form> 
+                    <button type="submit">Add Employee</button>
+                </form> 
+            </Show>
+
+            <Show when="signed-out">
+                <h2>Add Employee</h2>
+                <p>Please log in to add an employee.</p>
+                <SignInButton>
+                    <button type="button">Log In</button>
+                </SignInButton>
+            </Show>
         </section>
     );
 }
