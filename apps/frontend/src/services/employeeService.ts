@@ -13,7 +13,11 @@ export const employeeService = {
         return employeeApi.getDepartments();
     },
 
-    async createEmployee(departmentName: string, employee: Employee): Promise<CreateEmployeeResult> {
+    async createEmployee(
+        departmentName: string, 
+        employee: Employee,
+        token: string
+    ): Promise<CreateEmployeeResult> {
         if (employee.firstName.trim().length < 3) {
             return {
                 success: false,
@@ -28,7 +32,8 @@ export const employeeService = {
                     ...employee,
                     firstName: employee.firstName.trim(),
                     lastName: employee.lastName?.trim() || undefined
-                }
+                },
+                token
             );
 
             return {
